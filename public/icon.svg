@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#bg)"/>
+  <rect x="42" y="50" width="172" height="164" rx="26" fill="#0f172a" fill-opacity="0.93"/>
+  <clipPath id="clapClip">
+    <rect x="42" y="50" width="172" height="38" rx="14"/>
+  </clipPath>
+  <g clip-path="url(#clapClip)">
+    <rect x="42" y="50" width="172" height="38" fill="#1e293b"/>
+    <path d="M55 88 L80 50 H104 L79 88 Z M108 88 L133 50 H157 L132 88 Z M161 88 L186 50 H210 L185 88 Z" fill="#e2e8f0"/>
+  </g>
+  <path d="M105 110 L166 145 L105 180 Z" fill="#f8fafc" stroke="#f8fafc" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="190" cy="192" r="38" fill="#10b981"/>
+  <path d="M173 193 L185 205 L208 179" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

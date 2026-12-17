@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run unit & integration tests
+        run: npm test
+
+      - name: Build portable ZIP archive
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ARCHIVE="OpenMediaRenamer-${TAG}.zip"
+          mkdir -p dist/OpenMediaRenamer
+          cp -r public src LICENSE README.md README.fr.md config.example.json launch.vbs package.json start.bat dist/OpenMediaRenamer/
+          cd dist
+          zip -r "../${ARCHIVE}" OpenMediaRenamer
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: OpenMediaRenamer-${{ github.ref_name }}.zip
+          generate_release_notes: true

@@ -1,0 +1,16 @@
+# Dépendances & environnement
+node_modules/
+.env
+.env.*
+
+# Données locales & clés API personnelles (ne jamais versionner)
+data/
+*.tmp
+
+# Raccourcis locaux Windows (contiennent des chemins absolus liés au poste)
+*.lnk
+
+# Journaux & fichiers système
+*.log
+.DS_Store
+Thumbs.db

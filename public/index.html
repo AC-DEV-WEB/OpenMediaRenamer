@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenMediaRenamer — Gestionnaire & Renommeur Multimédia</title>
+  <meta name="theme-color" content="#161b22" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="OpenMediaRenamer" class="brand-logo-img" />
+        <div>
+          <h1>OpenMediaRenamer</h1>
+          <span class="brand-sub">Organisation & renommage intelligent de films, séries, animes et sous-titres</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="renamer">Renommage</button>
+        <button class="tab-btn" data-tab="sfv">SFV / Checksum</button>
+        <button class="tab-btn" data-tab="history">Historique & Annulation</button>
+        <button class="tab-btn" data-tab="settings">Paramètres</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: MAIN DUAL-PANE RENAMER -->
+    <main id="tab-renamer" class="tab-view active">
+      <!-- Primary Toolbar -->
+      <section class="toolbar">
+        <div class="toolbar-group">
+          <button id="btn-pick-folder" class="btn btn-secondary" title="Sélectionner un dossier Windows">
+            📁 + Dossier
+          </button>
+          <button id="btn-pick-files" class="btn btn-secondary" title="Sélectionner des fichiers Windows">
+            🎬 + Fichiers
+          </button>
+          <button id="btn-open-browser" class="btn btn-ghost" title="Parcourir les disques via l'explorateur intégré">
+            🗂️ Explorateur
+          </button>
+          <button id="btn-clear-list" class="btn btn-ghost danger-text" title="Vider la liste actuelle">
+            ✕ Vider
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="select-provider" class="input-select" title="Base de métadonnées">
+            <option value="">Source : Automatique</option>
+            <option value="tvmaze">TVMaze (Séries — Sans clé)</option>
+            <option value="jikan">Jikan / MAL (Animés — Sans clé)</option>
+            <option value="itunes">iTunes (Films — Sans clé)</option>
+            <option value="tmdb">TMDB (Films, Séries & Animés)</option>
+            <option value="local">Local (Nettoyage hors-ligne)</option>
+          </select>
+
+          <select id="select-force-type" class="input-select" title="Type de média">
+            <option value="">Détection : Auto</option>
+            <option value="episode">Forcer : Série TV</option>
+            <option value="anime">Forcer : Animé</option>
+            <option value="movie">Forcer : Film</option>
+          </select>
+
+          <button id="btn-match" class="btn btn-primary">
+            🔍 Identifier (Match)
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="select-action-mode" class="input-select" title="Mode d'opération sur le disque">
+            <option value="rename">Action : Renommer / Déplacer</option>
+            <option value="copy">Action : Copier</option>
+            <option value="hardlink">Action : Hardlink (Plex/Seed)</option>
+          </select>
+
+          <button id="btn-execute" class="btn btn-success" disabled>
+            ✓ Renommer (<span id="ready-count">0</span>)
+          </button>
+        </div>
+      </section>
+
+      <!-- Format Expression Bar -->
+      <section class="format-bar">
+        <div class="format-field">
+          <label for="select-preset">Préréglage</label>
+          <select id="select-preset" class="input-select">
+            <option value="default_user">Standard ({sxe} / {e} / Film)</option>
+            <option value="plex">Plex / Jellyfin (Dossiers)</option>
+            <option value="s00e00">Classique (S01E01 / E01)</option>
+            <option value="tech">Complet (+ Qualité vidéo)</option>
+            <option value="custom">Personnalisé</option>
+          </select>
+        </div>
+
+        <div class="format-field grow">
+          <label for="input-ep-template">Modèle Série</label>
+          <input id="input-ep-template" type="text" class="input-text mono" value="{n} - {sxe} - {t}" />
+        </div>
+
+        <div class="format-field grow">
+          <label for="input-anime-template">Modèle Animé</label>
+          <input id="input-anime-template" type="text" class="input-text mono" value="{n} - {e} - {t}" />
+        </div>
+
+        <div class="format-field grow">
+          <label for="input-movie-template">Modèle Film</label>
+          <input id="input-movie-template" type="text" class="input-text mono" value="{n} ({y})" />
+        </div>
+
+        <div class="format-field grow">
+          <label for="input-output-dir">Dossier de sortie (vide = sur place)</label>
+          <input id="input-output-dir" type="text" class="input-text mono" placeholder="Ex: D:\Medias" />
+        </div>
+      </section>
+
+      <div class="token-strip">
+        <span class="token-hint">Jetons disponibles :</span>
+        <code class="token-pill" data-token="{n}" title="Titre propre">{n} Titre</code>
+        <code class="token-pill" data-token="{y}" title="Année">{y} Année</code>
+        <code class="token-pill" data-token="{sxe}" title="Format Série 1x01">{sxe} 1x01</code>
+        <code class="token-pill" data-token="{e}" title="Numéro d'épisode">{e} Ép.</code>
+        <code class="token-pill" data-token="{s00e00}" title="Code S01E02">{s00e00}</code>
+        <code class="token-pill" data-token="{t}" title="Titre de l'épisode">{t} Titre Ép.</code>
+        <code class="token-pill" data-token="[{vf}]" title="Résolution vidéo (1080p, 2160p)">[{vf}]</code>
+        <code class="token-pill" data-token="[{vc}]" title="Codec vidéo (HEVC, x264)">[{vc}]</code>
+        <code class="token-pill" data-token="[{audio}]" title="Langue audio (MULTI, VFF)">[{audio}]</code>
+      </div>
+
+      <!-- Quick Path Input Bar -->
+      <div class="quick-path-bar">
+        <input id="input-quick-path" type="text" class="input-text mono" placeholder="Coller un chemin de dossier ou de fichier local (ex: D:\Telechargements\Films) puis Entrée..." />
+        <button id="btn-add-path" class="btn btn-secondary">Ajouter le chemin</button>
+      </div>
+
+      <!-- Dual Split-Pane Workspace -->
+      <section class="split-workspace">
+        <!-- Left Pane: Original Files -->
+        <div class="pane">
+          <div class="pane-header">
+            <h2>Fichiers Originaux</h2>
+            <span id="badge-source-count" class="badge">0 fichier</span>
+          </div>
+          <div id="pane-left-list" class="pane-list">
+            <div class="empty-state">
+              <div class="empty-icon">🎞️</div>
+              <h3>Aucun média chargé</h3>
+              <p>Cliquez sur <strong>+ Dossier</strong>, <strong>Explorateur</strong> ou collez un chemin ci-dessus pour charger vos vidéos et sous-titres.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: New Names -->
+        <div class="pane">
+          <div class="pane-header">
+            <h2>Nouveaux Noms (Aperçu avant exécution)</h2>
+            <div class="pane-stats">
+              <span id="badge-ready" class="badge badge-success">0 prêt</span>
+              <span id="badge-conflict" class="badge badge-danger hidden">0 conflit</span>
+            </div>
+          </div>
+          <div id="pane-right-list" class="pane-list">
+            <div class="empty-state">
+              <div class="empty-icon">✨</div>
+              <h3>En attente d'identification</h3>
+              <p>Chargez vos fichiers puis cliquez sur <strong>Identifier (Match)</strong> pour générer les nouveaux noms normalisés.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: SFV / CHECKSUM VERIFIER -->
+    <main id="tab-sfv" class="tab-view">
+      <div class="card-container">
+        <div class="card">
+          <h2>Intégrité & Sommes de contrôle (SFV / CRC32 / SHA-256)</h2>
+          <p class="muted">Calculez les empreintes CRC32 (format `.sfv`) ou SHA-256 des fichiers actuellement chargés dans l'onglet Renommage.</p>
+          <div class="row-actions">
+            <select id="select-hash-algo" class="input-select">
+              <option value="crc32">CRC32 (Compatible .SFV)</option>
+              <option value="sha256">SHA-256</option>
+              <option value="md5">MD5</option>
+            </select>
+            <button id="btn-compute-hash" class="btn btn-primary">Calculer les empreintes</button>
+            <button id="btn-export-hash" class="btn btn-secondary" disabled>Télécharger le fichier .sfv / .sha256</button>
+          </div>
+          <div id="hash-results" class="hash-table-wrap">
+            <p class="muted">Aucun calcul lancé.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: UNDO HISTORY -->
+    <main id="tab-history" class="tab-view">
+      <div class="card-container">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Historique des opérations & Annulation (Undo)</h2>
+              <p class="muted">Chaque lot renommé est journalisé localement afin de pouvoir restaurer les noms d'origine en un clic.</p>
+            </div>
+            <button id="btn-refresh-history" class="btn btn-secondary">Actualiser</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 4: SETTINGS -->
+    <main id="tab-settings" class="tab-view">
+      <div class="card-container">
+        <div class="card">
+          <h2>Paramètres & Clés API</h2>
+          <p class="muted">
+            <strong>TVMaze</strong> (Séries) et <strong>iTunes</strong> (Films) fonctionnent immédiatement sans clé API.
+            Vous pouvez ajouter gratuitement une clé officielle <strong>TMDB</strong> pour bénéficier des titres d'épisodes en français sur l'ensemble du catalogue TMDB.
+          </p>
+
+          <form id="form-settings" class="settings-grid">
+            <div class="form-group">
+              <label for="cfg-language">Langue des métadonnées</label>
+              <select id="cfg-language" class="input-select">
+                <option value="fr-FR">Français (fr-FR)</option>
+                <option value="en-US">Anglais (en-US)</option>
+                <option value="es-ES">Espagnol (es-ES)</option>
+                <option value="de-DE">Allemand (de-DE)</option>
+                <option value="ja-JP">Japonais (ja-JP)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cfg-country">Pays du catalogue (iTunes)</label>
+              <select id="cfg-country" class="input-select">
+                <option value="FR">France (FR)</option>
+                <option value="US">États-Unis (US)</option>
+                <option value="CA">Canada (CA)</option>
+                <option value="BE">Belgique (BE)</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <div class="label-with-badge">
+                <label for="cfg-tmdb-key">Clé API TMDB v3 ou Jeton Read Access v4 (Sauvegarde automatique)</label>
+                <span id="tmdb-key-status" class="badge">Non configurée</span>
+              </div>
+              <div class="key-input-row">
+                <input id="cfg-tmdb-key" type="password" autocomplete="off" spellcheck="false" class="input-text mono" placeholder="Collez votre clé API TMDB v3 (32 caractères hex)..." />
+                <button type="button" id="btn-toggle-tmdb-key" class="btn btn-secondary">👁️ Afficher</button>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="cfg-omdb-key">Clé API OMDb (Optionnel)</label>
+              <input id="cfg-omdb-key" type="password" class="input-text mono" placeholder="Collez votre clé omdbapi.com..." />
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input id="cfg-subtitles" type="checkbox" checked />
+                Inclure et renommer automatiquement les sous-titres compagnons (.srt, .ass, .vtt)
+              </label>
+            </div>
+
+            <div class="form-actions full-width">
+              <button type="submit" class="btn btn-primary">Enregistrer la configuration</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Status Footer -->
+    <footer class="statusbar">
+      <span id="status-message">Prêt — OpenMediaRenamer v1.0 (Code 100% open-source & local)</span>
+      <span id="status-right" class="mono"></span>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: Built-in Local Disk / Folder Browser -->
+  <div id="modal-browser" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Explorateur de fichiers local</h3>
+        <button class="btn-close" data-close="modal-browser">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="browser-drives" class="drive-strip"></div>
+        <div class="browser-path-row">
+          <button id="btn-browser-up" class="btn btn-secondary">⬆ Parent</button>
+          <input id="browser-current-path" type="text" class="input-text mono" />
+          <button id="btn-browser-go" class="btn btn-secondary">Aller</button>
+        </div>
+        <div id="browser-entries" class="browser-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-browser">Fermer</button>
+        <button id="btn-browser-add-current" class="btn btn-primary">✓ Charger tout ce dossier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Manual Rematch / Candidate Picker / Inline Override -->
+  <div id="modal-rematch" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Corriger ou affiner la correspondance</h3>
+        <button class="btn-close" data-close="modal-rematch">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="rematch-source-label" class="mono muted small-text"></p>
+
+        <div class="rematch-search-grid">
+          <input id="rematch-query" type="text" class="input-text" placeholder="Titre à rechercher..." />
+          <select id="rematch-type" class="input-select">
+            <option value="episode">Série TV</option>
+            <option value="anime">Animé</option>
+            <option value="movie">Film</option>
+          </select>
+          <select id="rematch-provider" class="input-select">
+            <option value="">Auto</option>
+            <option value="tvmaze">TVMaze</option>
+            <option value="jikan">Jikan (MAL)</option>
+            <option value="itunes">iTunes</option>
+            <option value="tmdb">TMDB</option>
+            <option value="local">Local</option>
+          </select>
+          <button id="btn-run-rematch" class="btn btn-primary">Rechercher</button>
+        </div>
+
+        <div class="rematch-ep-row">
+          <label>Saison <input id="rematch-season" type="number" min="0" class="input-text small-num" /></label>
+          <label>Épisode <input id="rematch-episode" type="number" min="0" class="input-text small-num" /></label>
+          <label>Année <input id="rematch-year" type="number" min="1900" max="2040" class="input-text small-num" /></label>
+        </div>
+
+        <h4>Candidats suggérés</h4>
+        <div id="rematch-candidates" class="candidate-list"></div>
+
+        <hr class="divider" />
+        <h4>Ou forcer manuellement le nom de fichier cible</h4>
+        <div class="manual-edit-row">
+          <input id="rematch-manual-name" type="text" class="input-text mono" placeholder="Nom exact du fichier cible..." />
+          <button id="btn-save-manual-name" class="btn btn-secondary">Appliquer ce nom</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "language": "fr-FR",
+  "country": "FR",
+  "tmdbApiKey": "",
+  "omdbApiKey": "",
+  "preferredTvProvider": "auto",
+  "preferredMovieProvider": "auto",
+  "episodeTemplate": "{n} - {sxe} - {t}",
+  "animeTemplate": "{n} - {e} - {t}",
+  "movieTemplate": "{n} ({y})",
+  "outputDirectory": "",
+  "actionMode": "rename",
+  "includeSubtitles": true,
+  "cleanEmptyFolders": false,
+  "port": 4580
+}

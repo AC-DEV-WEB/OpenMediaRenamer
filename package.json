@@ -1,0 +1,44 @@
+{
+  "name": "open-media-renamer",
+  "version": "1.0.0",
+  "description": "Zero-dependency, clean-room open-source media renamer and organizer for Movies, TV Series, Anime, and Subtitles with 1-click Undo.",
+  "type": "module",
+  "main": "src/server.js",
+  "author": "AC-DEV-WEB (https://github.com/AC-DEV-WEB)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AC-DEV-WEB/OpenMediaRenamer.git"
+  },
+  "homepage": "https://github.com/AC-DEV-WEB/OpenMediaRenamer#readme",
+  "bugs": {
+    "url": "https://github.com/AC-DEV-WEB/OpenMediaRenamer/issues"
+  },
+  "keywords": [
+    "media-renamer",
+    "movies",
+    "tv-shows",
+    "anime",
+    "subtitles",
+    "tmdb",
+    "tvmaze",
+    "jikan",
+    "plex",
+    "jellyfin",
+    "sfv"
+  ],
+  "bin": {
+    "open-media-renamer": "./src/cli.js",
+    "open-renamer": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "app": "node src/server.js --open-app",
+    "cli": "node src/cli.js",
+    "icons": "node src/generate-icons.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
