@@ -35,5 +35,18 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          name: "OpenMediaRenamer ${{ github.ref_name }}"
+          body: |
+            ### 🇬🇧 Highlights
+            - **Zero-dependency** media renamer & organizer for **Movies, TV Series, Anime, and Companion Subtitles** (requires Node.js >= 20).
+            - **Dual-Pane Desktop GUI & CLI** with live preview, custom Windows taskbar icon, and auto-shutdown on window close.
+            - **Keyless out-of-the-box metadata** via **TVMaze**, **Jikan (MyAnimeList)**, and **iTunes**, plus official **TMDB (v3/v4)** & **OMDb** support.
+            - **Safe file operations** (`Rename/Move`, `Copy`, `Hardlink`), collision checks, **1-click Undo**, and **SFV / CRC32 / SHA-256** checksum tools.
+
+            ### 🇫🇷 Points clés
+            - Renommeur et gestionnaire multimédia **sans aucune dépendance externe** pour **Films, Séries TV, Animés et Sous-titres** (Node.js >= 20).
+            - **Application de bureau à double panneau & CLI** avec aperçu en direct, icône dédiée Windows et arrêt automatique à la fermeture.
+            - **Métadonnées immédiates sans clé API** via **TVMaze**, **Jikan (MAL)** et **iTunes**, ainsi que le support officiel **TMDB (v3/v4)** et **OMDb**.
+            - **Opérations sécurisées** (`Renommer/Déplacer`, `Copier`, `Hardlink`), anti-conflits, **Annulation (Undo) en 1 clic** et vérificateur **SFV / CRC32 / SHA-256**.
           files: OpenMediaRenamer-${{ github.ref_name }}.zip
           generate_release_notes: true

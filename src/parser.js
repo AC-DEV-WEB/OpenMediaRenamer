@@ -36,15 +36,19 @@ const NOISE_STOPWORDS = new Set([
   'proper', 'repack', 'rerip', 'extended', 'unrated', 'directors', 'cut', 'remastered', 'imax', 'hybrid', 'complete', 'custom'
 ]);
 
+function toPosixPath(filePath) {
+  return String(filePath || '').replace(/\\/g, '/');
+}
+
 export function isSupportedMediaFile(filePath, includeSubtitles = true) {
-  const ext = path.extname(filePath).toLowerCase();
+  const ext = path.posix.extname(toPosixPath(filePath)).toLowerCase();
   if (VIDEO_EXTENSIONS.has(ext)) return true;
   if (includeSubtitles && COMPANION_EXTENSIONS.has(ext)) return true;
   return false;
 }
 
 export function getMediaKind(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
+  const ext = path.posix.extname(toPosixPath(filePath)).toLowerCase();
   if (VIDEO_EXTENSIONS.has(ext)) return 'video';
   if (SUBTITLE_EXTENSIONS.has(ext)) return 'subtitle';
   if (COMPANION_EXTENSIONS.has(ext)) return 'companion';
@@ -189,8 +193,10 @@ function extractYearAndStrip(titleCandidate) {
 }
 
 function inferFromParentFolders(filePath) {
-  const dir = path.dirname(filePath);
-  const parts = dir.split(path.sep).filter(Boolean);
+  const posix = toPosixPath(filePath);
+  const idx = posix.lastIndexOf('/');
+  const dir = idx >= 0 ? posix.slice(0, idx) : '';
+  const parts = dir.split('/').filter(Boolean);
   let inferredSeason = null;
   let inferredShow = '';
   let inferredYear = null;
@@ -230,9 +236,11 @@ function hasAnimeReleaseMarkers(rawStem, folderCtx) {
  * Parses a media file path into structured metadata (type: 'episode' | 'movie', title, year, season, episode, tech tags, etc.)
  */
 export function parseMediaFilename(filePath) {
-  const ext = path.extname(filePath);
-  const baseName = path.basename(filePath, ext);
-  const mediaKind = getMediaKind(filePath);
+  const posixPath = toPosixPath(filePath);
+  const ext = path.posix.extname(posixPath);
+  const fileName = path.posix.basename(posixPath);
+  const baseName = path.posix.basename(posixPath, ext);
+  const mediaKind = getMediaKind(posixPath);
   const isCompanion = mediaKind === 'subtitle' || mediaKind === 'companion';
 
   const { cleanStem, subLang } = extractSubtitleSuffix(baseName, isCompanion);
@@ -266,7 +274,7 @@ export function parseMediaFilename(filePath) {
 
     return {
       filePath,
-      fileName: path.basename(filePath),
+      fileName,
       ext: ext.toLowerCase(),
       mediaKind,
       type: isAnime ? 'anime' : 'episode',
@@ -293,7 +301,7 @@ export function parseMediaFilename(filePath) {
 
     return {
       filePath,
-      fileName: path.basename(filePath),
+      fileName,
       ext: ext.toLowerCase(),
       mediaKind,
       type: 'episode',
@@ -317,7 +325,7 @@ export function parseMediaFilename(filePath) {
 
     return {
       filePath,
-      fileName: path.basename(filePath),
+      fileName,
       ext: ext.toLowerCase(),
       mediaKind,
       type: 'episode',
@@ -385,7 +393,7 @@ export function parseMediaFilename(filePath) {
   if (bareEp && folderCtx.inferredSeason !== null && folderCtx.inferredShow) {
     return {
       filePath,
-      fileName: path.basename(filePath),
+      fileName,
       ext: ext.toLowerCase(),
       mediaKind,
       type: 'episode',
